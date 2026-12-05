@@ -537,7 +537,7 @@ label.lbl{font-size:12px;color:var(--mid);display:block;margin-bottom:5px;font-w
 .empty{
   text-align:center;color:var(--muted);padding:40px 0;font-size:14px;font-weight:500;
 }
-.empty .empty-icon{font-size:42px;display:block;margin-bottom:10px;opacity:.5}
+.empty .empty-icon{font-size:42px;display:block;margin-bottom:10px;opacity:.45;color:var(--mid)}
 
 /* ── MODAL ───────────────────────────────────── */
 .overlay{
@@ -2332,6 +2332,100 @@ function renderHome(el){
   el.innerHTML = html;
 }
 
+// ═══════════════════════════════════════════════
+// EMOJI → رموز خطية: تُستبدل رموز الإيموجي في نصوص الواجهة بأيقونات SVG مستقلة
+// (أنماطها داخلها فتظهر في نوافذ الطباعة وملفات PDF أيضاً). تبقى كما هي في ما لا يقبل
+// أيقونة: القوائم المنسدلة، مربعات النص، عناوين النوافذ، رسائل واتساب، التنبيهات المنبثقة.
+// ═══════════════════════════════════════════════
+Object.assign(SVG_PATHS, {
+  printer:'<path d="M6 9V2h12v7"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8" rx="1"/>',
+  triangle:'<path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4"/><path d="M12 17h.01"/>',
+  save:'<path d="M15.2 3a2 2 0 0 1 1.4.6l3.8 3.8a2 2 0 0 1 .6 1.4V19a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z"/><path d="M17 21v-7a1 1 0 0 0-1-1H8a1 1 0 0 0-1 1v7"/><path d="M7 3v4a1 1 0 0 0 1 1h7"/>',
+  trash:'<path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/>',
+  check:'<path d="M20 6 9 17l-5-5"/>',
+  search:'<circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>',
+  pencil:'<path d="M21.17 6.81a1 1 0 0 0-3.99-3.99L3.84 16.17a2 2 0 0 0-.5.83l-1.32 4.35a.5.5 0 0 0 .62.62l4.35-1.32a2 2 0 0 0 .83-.5z"/><path d="m15 5 4 4"/>',
+  grad:'<path d="M21.42 10.92a1 1 0 0 0-.02-1.84L12.83 5.18a2 2 0 0 0-1.66 0L2.6 9.08a1 1 0 0 0 0 1.83l8.57 3.91a2 2 0 0 0 1.66 0z"/><path d="M22 10v6"/><path d="M6 12.5V16a6 3 0 0 0 12 0v-3.5"/>',
+  phone:'<rect width="14" height="20" x="5" y="2" rx="2"/><path d="M12 18h.01"/>',
+  book:'<path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H19a1 1 0 0 1 1 1v18a1 1 0 0 1-1 1H6.5a1 1 0 0 1 0-5H20"/>',
+  plus:'<path d="M5 12h14"/><path d="M12 5v14"/>',
+  user:'<path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>',
+  lock:'<rect width="18" height="11" x="3" y="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>',
+  upload:'<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m17 8-5-5-5 5"/><path d="M12 3v12"/>',
+  download:'<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/><path d="M12 15V3"/>',
+  school:'<path d="M6 22V4a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v18Z"/><path d="M6 12H4a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h2"/><path d="M18 9h2a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-2"/><path d="M10 6h4"/><path d="M10 10h4"/><path d="M10 14h4"/><path d="M10 18h4"/>',
+  grid:'<rect width="7" height="7" x="3" y="3" rx="1"/><rect width="7" height="7" x="14" y="3" rx="1"/><rect width="7" height="7" x="14" y="14" rx="1"/><rect width="7" height="7" x="3" y="14" rx="1"/>',
+  refresh:'<path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"/><path d="M8 16H3v5"/>',
+  pin:'<path d="M12 17v5"/><path d="M9 10.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24V16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V7a1 1 0 0 1 1-1 2 2 0 0 0 0-4H8a2 2 0 0 0 0 4 1 1 0 0 1 1 1z"/>',
+  ban:'<circle cx="12" cy="12" r="10"/><path d="m4.9 4.9 14.2 14.2"/>',
+  xCircle:'<circle cx="12" cy="12" r="10"/><path d="m15 9-6 6"/><path d="m9 9 6 6"/>',
+  camera:'<path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/>',
+  tag:'<path d="M12.59 2.59A2 2 0 0 0 11.17 2H4a2 2 0 0 0-2 2v7.17a2 2 0 0 0 .59 1.41l8.7 8.7a2.43 2.43 0 0 0 3.42 0l6.58-6.58a2.43 2.43 0 0 0 0-3.42z"/><circle cx="7.5" cy="7.5" r="1"/>',
+  sparkle:'<path d="M12 3l1.9 5.8L20 11l-6.1 2.2L12 19l-1.9-5.8L4 11l6.1-2.2z"/>',
+  cloud:'<path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z"/>',
+  eraser:'<path d="m7 21-4.3-4.3c-1-1-1-2.5 0-3.4l9.6-9.6c1-1 2.5-1 3.4 0l5.6 5.6c1 1 1 2.5 0 3.4L13 21"/><path d="M22 21H7"/><path d="m5 11 9 9"/>',
+  screen:'<rect width="20" height="14" x="2" y="3" rx="2"/><path d="M8 21h8"/><path d="M12 17v4"/>',
+  link:'<path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/>',
+  shuffle:'<path d="m18 14 4 4-4 4"/><path d="m18 2 4 4-4 4"/><path d="M2 18h1.97a4 4 0 0 0 3.3-1.7l5.45-7.6a4 4 0 0 1 3.3-1.7H22"/><path d="M2 6h1.97a4 4 0 0 1 3.3 1.7l.62.86"/><path d="M22 18h-6.04a4 4 0 0 1-3.3-1.8l-.36-.45"/>',
+  scale:'<path d="m16 16 3-8 3 8c-.87.65-1.92 1-3 1s-2.13-.35-3-1Z"/><path d="m2 16 3-8 3 8c-.87.65-1.92 1-3 1s-2.13-.35-3-1Z"/><path d="M7 21h10"/><path d="M12 3v18"/><path d="M3 7h2c2 0 5-1 7-2 2 1 5 2 7 2h2"/>'
+});
+const EMOJI_ICONS = {
+  "✅":"checkCircle","✓":"check","✔":"check","☑":"checkCircle","⚠":"triangle","🚨":"triangle","❌":"xCircle","✕":"x","✖":"x","🚫":"ban",
+  "🖨":"printer","📋":"clipList","📄":"fileText","📜":"fileText","📃":"fileText","💾":"save","📅":"calendar","📆":"calendar","🗓":"calendar","🗑":"trash",
+  "🔍":"search","🔎":"search","📊":"chart","📈":"trend","📝":"filePen","✏":"pencil","✎":"pencil","🖊":"pencil","✍":"pencil",
+  "🧑‍🎓":"grad","👨‍🎓":"grad","👩‍🎓":"grad","🎓":"grad","📲":"phone","📱":"phone","📚":"book","📖":"book","➕":"plus",
+  "🔔":"bell","👨‍🏫":"user","👩‍🏫":"user","👤":"user","👥":"users","👁":"eye","👀":"eye","📦":"package","🏠":"home",
+  "🗂":"folder","📁":"folder","📂":"folder","🔏":"lock","🔒":"lock","📤":"upload","📥":"download","🏫":"school","🧩":"grid",
+  "🗄":"archive","🔄":"refresh","📭":"inbox","📨":"mail","✉":"mail","📧":"mail","📌":"pin","⚙":"sliders","🕓":"clock","🕐":"clock","⏳":"clock","⌛":"clock",
+  "📸":"camera","📷":"camera","📡":"scan","💬":"message","🏷":"tag","✦":"sparkle","🎉":"sparkle","☁":"cloud","🧹":"eraser","🖥":"screen","🔗":"link","🎲":"shuffle","⚖":"scale","🆕":"sparkle"
+};
+const _EMOJI_KEYS = Object.keys(EMOJI_ICONS).sort((a,b)=>b.length-a.length);
+const _EMOJI_RE = new RegExp("(" + _EMOJI_KEYS.map(k=>k.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")).join("|") + ")\\uFE0F?", "g");
+const _EMOJI_TEST = new RegExp(_EMOJI_RE.source);
+const _ICON_SKIP = {OPTION:1,TEXTAREA:1,SCRIPT:1,STYLE:1,TITLE:1,SELECT:1,svg:1,SVG:1};
+function _emojiSvg(doc, name){
+  const NS="http://www.w3.org/2000/svg";
+  const t=doc.createElement("template");
+  t.innerHTML='<svg xmlns="'+NS+'" class="si" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="width:1.15em;height:1.15em;vertical-align:-.2em;display:inline-block;flex:none;overflow:visible">'+(SVG_PATHS[name]||SVG_PATHS.circleDot)+'</svg>';
+  return t.content.firstChild;
+}
+function _iconizeText(node){
+  const txt=node.nodeValue;
+  if(!txt || !_EMOJI_TEST.test(txt)) return;
+  let p=node.parentNode;
+  for(let q=p; q && q.nodeType===1; q=q.parentNode){ if(_ICON_SKIP[q.nodeName] || q.isContentEditable || (q.classList && q.classList.contains("no-icons"))) return; }
+  const doc=node.ownerDocument, frag=doc.createDocumentFragment();
+  let last=0; _EMOJI_RE.lastIndex=0; let m;
+  while((m=_EMOJI_RE.exec(txt))){
+    if(m.index>last) frag.appendChild(doc.createTextNode(txt.slice(last,m.index)));
+    frag.appendChild(_emojiSvg(doc, EMOJI_ICONS[m[1]]));
+    last=_EMOJI_RE.lastIndex;
+  }
+  if(last<txt.length) frag.appendChild(doc.createTextNode(txt.slice(last)));
+  p.replaceChild(frag,node);
+}
+function iconizeTree(root){
+  if(!root) return;
+  if(root.nodeType===9) root=root.body||root.documentElement;
+  if(!root) return;
+  if(root.nodeType===3){ _iconizeText(root); return; }
+  if(root.nodeType!==1 || _ICON_SKIP[root.nodeName]) return;
+  const w=(root.ownerDocument||document).createTreeWalker(root, NodeFilter.SHOW_TEXT);
+  const list=[]; let n; while((n=w.nextNode())) if(_EMOJI_TEST.test(n.nodeValue)) list.push(n);
+  list.forEach(_iconizeText);
+}
+(function(){
+  if(typeof MutationObserver==="undefined") return;
+  const obs=new MutationObserver(function(muts){
+    for(const mu of muts){
+      if(mu.type==="characterData") _iconizeText(mu.target);
+      else mu.addedNodes.forEach(iconizeTree);
+    }
+  });
+  function start(){ iconizeTree(document.body); obs.observe(document.body,{childList:true,subtree:true,characterData:true}); }
+  if(document.body) start(); else document.addEventListener("DOMContentLoaded", start);
+})();
+
 function renderNav() {
   const nav = document.getElementById("appNav");
   if(!nav || !currentUser) return;
@@ -2644,7 +2738,7 @@ async function printBundle(barcode, subject, count) {
     </div>
   </div>
   </body></html>`);
-  win.document.close();
+  win.document.close(); try{ iconizeTree(win.document); }catch(e){}
 }
 
 async function printAllBarcodes() {
@@ -2691,7 +2785,7 @@ async function printAllBarcodes() {
     <button onclick="window.close()" style="padding:8px 14px;background:#64748b;color:#fff;border:none;border-radius:7px;cursor:pointer;font-size:13px;font-family:inherit">إغلاق</button>
   </div>
   </body></html>`);
-  win.document.close();
+  win.document.close(); try{ iconizeTree(win.document); }catch(e){}
 }
 
 // ═══════════════════════════════════════════════
@@ -4244,7 +4338,7 @@ function printSchedule() {
   <br/>
   <button onclick="window.print()" style="padding:9px 20px;background:#0D1F3C;color:#fff;border:none;border-radius:8px;cursor:pointer;font-size:14px;font-family:inherit">🖨️ طباعة</button>
   </body></html>`);
-  win.document.close();
+  win.document.close(); try{ iconizeTree(win.document); }catch(e){}
 }
 
 // ═══════════════════════════════════════════════
@@ -4769,7 +4863,7 @@ ${tablesHtml}
   <button onclick="window.close()" style="padding:10px 18px;background:#64748b;color:#fff;border:none;border-radius:8px;cursor:pointer;font-size:13px;font-family:inherit">إغلاق</button>
 </div>
 </body></html>`);
-  win.document.close();
+  win.document.close(); try{ iconizeTree(win.document); }catch(e){}
   if(!multiPageGroups) {
     const fitToPage = () => {
       const targetPx = 279 * 96 / 25.4; // ارتفاع A4 الصافي بعد طرح هوامش @page
@@ -4906,7 +5000,7 @@ function printArchivedMinutes(archiveIdx) {
   <button onclick="window.close()" style="padding:10px 18px;background:#64748b;color:#fff;border:none;border-radius:8px;cursor:pointer;font-size:13px;font-family:inherit">إغلاق</button>
 </div>
 </body></html>`);
-  win.document.close();
+  win.document.close(); try{ iconizeTree(win.document); }catch(e){}
   toast("تم فتح النسخة المحفوظة ✅");
 }
 
@@ -5075,7 +5169,7 @@ function generatePDF(subjectFilter) {
   </div>
 </div>
 </body></html>`);
-  win.document.close();
+  win.document.close(); try{ iconizeTree(win.document); }catch(e){}
   toast("تم فتح نافذة التقرير — اختر طباعة أو حفظ PDF ✅");
 }
 
@@ -5750,7 +5844,7 @@ function generateSubjectsPDF() {
   const pct=total>0?Math.round((done/total)*100):0;
   const win=window.open("","_blank","width=1050,height=800");
   win.document.write(`<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="UTF-8"/><title>تقرير المواد</title><style>@import url('https://fonts.googleapis.com/css2?family=Tajawal:wght@400;700;900&display=swap');*{box-sizing:border-box;margin:0;padding:0}body{font-family:'Tajawal',sans-serif;direction:rtl;color:#0D1F3C;font-size:12px}.page{padding:22px}.header{border-bottom:3px solid #1E40AF;padding-bottom:12px;margin-bottom:16px;display:flex;justify-content:space-between;align-items:center}h1{font-size:18px;font-weight:900;color:#1E40AF}.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:16px}.kpi{border-radius:10px;padding:12px;text-align:center}.kpi-val{font-size:24px;font-weight:900}.kpi-lbl{font-size:10px;margin-top:3px;opacity:.8}table{width:100%;border-collapse:collapse}th{background:#1E40AF;color:#fff;padding:9px;text-align:right;font-weight:700;font-size:12px}td{padding:8px 9px;border-bottom:1px solid #e5e7eb}tr:nth-child(even){background:#f8fafc}.footer{margin-top:14px;padding-top:10px;border-top:1px solid #e5e7eb;display:flex;justify-content:space-between;font-size:10px;color:#94a3b8}.no-print{margin-top:14px;display:flex;gap:8px}@media print{.no-print{display:none}}</style></head><body><div class="page"><div class="header"><div><h1>📊 تقرير نسب إنجاز المقررات</h1><p style="font-size:11px;color:#64748b;margin-top:3px">${state.schoolName} — ${printDate}</p></div><div style="background:#1E40AF;color:#fff;padding:6px 14px;border-radius:8px;font-size:14px;font-weight:700">الإنجاز الكلي: ${pct}%</div></div><div class="kpis"><div class="kpi" style="background:#DBEAFE;color:#1E40AF"><div class="kpi-val">${total}</div><div class="kpi-lbl">إجمالي المظاريف</div></div><div class="kpi" style="background:#D1FAE5;color:#065F46"><div class="kpi-val">${done}</div><div class="kpi-lbl">✅ مكتملة</div></div><div class="kpi" style="background:#FEF3C7;color:#92400E"><div class="kpi-val">${total-done}</div><div class="kpi-lbl">⚠️ غير مكتملة</div></div><div class="kpi" style="background:#EDE9FE;color:#4C1D95"><div class="kpi-val">${Object.keys(subjectMap).length}</div><div class="kpi-lbl">📚 عدد المواد</div></div></div><table><thead><tr><th>المادة</th><th style="text-align:center">المظاريف</th><th style="text-align:center">✅ مكتمل</th><th style="text-align:center">⏳ جارٍ</th><th style="text-align:center">🆕 جديد</th><th style="text-align:center">الأوراق</th><th style="text-align:center">نسبة الإنجاز</th></tr></thead><tbody>${rows}</tbody></table><div class="footer"><span>${state.schoolName}</span><span>طُبع بواسطة مدير المدرسة — ${printDate}</span></div><div class="no-print"><button onclick="window.print()" style="padding:8px 20px;background:#1E40AF;color:#fff;border:none;border-radius:7px;cursor:pointer;font-size:13px;font-family:inherit;font-weight:700">طباعة / PDF</button><button onclick="window.close()" style="padding:8px 14px;background:#64748b;color:#fff;border:none;border-radius:7px;cursor:pointer;font-size:13px;font-family:inherit">إغلاق</button></div></div></body></html>`);
-  win.document.close();
+  win.document.close(); try{ iconizeTree(win.document); }catch(e){}
   toast("تم فتح تقرير المواد ✅");
 }
 
@@ -5955,7 +6049,7 @@ function generateIncompletePDF() {
   }).join("");
   const win=window.open("","_blank","width=1050,height=800");
   win.document.write("<!DOCTYPE html><html lang='ar' dir='rtl'><head><meta charset='UTF-8'/><title>تقرير المتأخرات</title><style>@import url('https://fonts.googleapis.com/css2?family=Tajawal:wght@400;700;800;900&display=swap');*{box-sizing:border-box;margin:0;padding:0}body{font-family:'Tajawal',Arial,sans-serif;direction:rtl;color:#0D1F3C;font-size:12px;line-height:1.5}.page{padding:18px 22px}.header{border-bottom:3px solid #991B1B;padding-bottom:10px;margin-bottom:12px;display:flex;justify-content:space-between;align-items:center}h1{font-size:17px;font-weight:900;color:#991B1B}.alert{background:#FEF2F2;border:2px solid #FECACA;border-radius:8px;padding:9px 13px;margin-bottom:12px;display:flex;align-items:center;gap:9px}table{width:100%;border-collapse:collapse;font-size:11px}th{background:#991B1B;color:#fff;padding:7px 9px;text-align:right;font-weight:700}td{padding:6px 9px;border-bottom:1px solid #fee2e2}.notes{background:#FFFBEB;border:1px solid #FDE68A;border-radius:7px;padding:9px 13px;margin-bottom:12px}.footer{margin-top:12px;padding-top:9px;border-top:1px solid #e5e7eb;display:flex;justify-content:space-between;font-size:10px;color:#94a3b8}.no-print{margin-top:12px;display:flex;gap:8px}@media print{.no-print{display:none}}</style></head><body><div class='page'><div class='header'><div><h1>تقرير المظاريف غير المكتملة</h1><p style='font-size:11px;color:#64748b;margin-top:2px'>"+state.schoolName+" — "+printDate+"</p></div><div style='background:#991B1B;color:#fff;padding:5px 13px;border-radius:7px;font-size:13px;font-weight:700'>"+incompleteBundles.length+" مظروف</div></div><div class='alert'><span style='font-size:22px'>⚠️</span><div><p style='font-weight:700;color:#991B1B'>يوجد "+incompleteBundles.length+" مظروف غير مكتمل من أصل "+state.bundles.length+" مظروف</p><p style='color:#64748b;font-size:10px;margin-top:2px'>يرجى متابعة المسؤولين لإنهاء هذه المظاريف</p></div></div>"+(state.principalNotes?"<div class='notes'><p style='font-weight:700;margin-bottom:4px;color:#92400E'>📝 توجيهات مدير المدرسة:</p><p>"+esc(state.principalNotes)+"</p></div>":"")+"<table><thead><tr><th>الباركود</th><th>المادة</th><th>الصف</th><th>الأوراق</th><th>المصحح</th><th>المرحلة الحالية</th></tr></thead><tbody>"+rows+"</tbody></table><div class='footer'><span>"+state.schoolName+"</span><span>طُبع بواسطة مدير المدرسة — "+printDate+"</span></div><div class='no-print'><button onclick='window.print()' style='padding:8px 20px;background:#991B1B;color:#fff;border:none;border-radius:7px;cursor:pointer;font-size:13px;font-family:inherit;font-weight:700'>طباعة / PDF</button><button onclick='window.close()' style='padding:8px 14px;background:#64748b;color:#fff;border:none;border-radius:7px;cursor:pointer;font-size:13px;font-family:inherit'>إغلاق</button></div></div></body></html>");
-  win.document.close();
+  win.document.close(); try{ iconizeTree(win.document); }catch(e){}
   toast("تم فتح تقرير المتأخرات ✅");
 }
 
@@ -6057,7 +6151,7 @@ function generatePrincipalPDF() {
     </div>
   </div>
   </body></html>`);
-  win.document.close();
+  win.document.close(); try{ iconizeTree(win.document); }catch(e){}
   toast("تم فتح تقرير مدير المدرسة ✅");
 }
 
@@ -6873,7 +6967,7 @@ function printDailyReport(id) {
   </div>
 
   </div></body></html>`);
-  win.document.close();
+  win.document.close(); try{ iconizeTree(win.document); }catch(e){}
   toast("تم فتح التقرير للطباعة ✅");
 }
 
@@ -7842,7 +7936,7 @@ function printMonitorReport(id) {
     <button onclick="window.close()" style="padding:9px 16px;background:#64748b;color:#fff;border:none;border-radius:8px;cursor:pointer;font-size:13px;font-family:inherit">إغلاق</button>
   </div>
   </body></html>`);
-  win.document.close();
+  win.document.close(); try{ iconizeTree(win.document); }catch(e){}
   toast("تم فتح النموذج للطباعة ✅");
 }
 
@@ -8488,7 +8582,7 @@ function printMinutes(fi) {
   <button onclick="window.close()" style="padding:10px 18px;background:#64748b;color:#fff;border:none;border-radius:8px;cursor:pointer;font-size:13px;font-family:inherit">إغلاق</button>
 </div>
 </body></html>`);
-  win.document.close();
+  win.document.close(); try{ iconizeTree(win.document); }catch(e){}
   toast("تم فتح نافذة الطباعة ✅");
 }
 
@@ -9254,7 +9348,7 @@ const cdEl=document.getElementById('cd');
 setInterval(()=>{cd--;if(cdEl)cdEl.textContent=cd;if(cd<=0){cd=30;render();}},1000);
 \x3c/script\x3e
 </body></html>`);
-  win.document.close();
+  win.document.close(); try{ iconizeTree(win.document); }catch(e){}
 }
 
 // INIT
